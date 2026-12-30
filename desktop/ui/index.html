@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'">
+  <title>Codex Mobile Bridge</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="../../public/icons/icon-192.png" alt="">
+        <div>
+          <div class="eyebrow">LOCAL CODEX GATEWAY</div>
+          <h1>Codex Mobile Bridge</h1>
+          <p>本机服务与远程隧道控制面板</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="app-version" class="version-chip">v0.1.0</span>
+        <button id="refresh-button" class="button ghost" type="button">刷新状态</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <main>
+      <section class="status-grid" aria-label="服务状态">
+        <article class="card service-card">
+          <div class="card-head">
+            <span class="card-kicker">LOCAL SERVICE</span>
+            <span id="bridge-pill" class="status-pill neutral">检测中</span>
+          </div>
+          <h2>本机 Bridge</h2>
+          <p id="bridge-detail" class="muted">正在检查 127.0.0.1:3001…</p>
+          <div class="service-meta">
+            <span class="dot" id="bridge-dot"></span>
+            <span id="bridge-owner">等待检测</span>
+          </div>
+          <button id="bridge-action" class="button primary" type="button" disabled>启动服务</button>
+        </article>
+
+        <article class="card service-card">
+          <div class="card-head">
+            <span class="card-kicker">REMOTE TUNNEL</span>
+            <span id="tunnel-pill" class="status-pill neutral">检测中</span>
+          </div>
+          <h2>SSH 反向隧道</h2>
+          <p id="tunnel-detail" class="muted">正在检查公网入口…</p>
+          <div class="service-meta">
+            <span class="dot" id="tunnel-dot"></span>
+            <span id="tunnel-owner">等待检测</span>
+          </div>
+          <button id="tunnel-action" class="button primary" type="button" disabled>启动隧道</button>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="card access-card">
+          <div class="card-head">
+            <span class="card-kicker">MOBILE ACCESS</span>
+          </div>
+          <h2>手机访问入口</h2>
+          <div class="url-box"><code id="access-url">—</code></div>
+          <div class="button-row">
+            <button id="open-mobile" class="button primary" type="button">打开手机端页面</button>
+            <button id="copy-url" class="button ghost" type="button">复制地址</button>
+          </div>
+          <p class="hint">首次使用新浏览器时，请用 <code>npm run pair:qr</code> 生成二维码并批准设备。</p>
+        </article>
+
+        <article class="card workspace-card">
+          <div class="card-head">
+            <span class="card-kicker">WORKSPACES</span>
+            <button id="edit-workspaces" class="text-button" type="button">编辑</button>
+          </div>
+          <h2>已纳入项目</h2>
+          <div id="workspace-list" class="workspace-list"><span class="muted">正在读取…</span></div>
+        </article>
+
+        <article class="card system-card">
+          <div class="card-head">
+            <span class="card-kicker">SYSTEM</span>
+          </div>
+          <h2>本机环境</h2>
+          <dl class="info-list">
+            <div><dt>Codex</dt><dd id="codex-version">检测中…</dd></div>
+            <div><dt>配置文件</dt><dd id="config-path">—</dd></div>
+            <div><dt>数据目录</dt><dd id="data-path">—</dd></div>
+          </dl>
+          <div class="button-row">
+            <button id="open-config-folder" class="button ghost small" type="button">打开配置位置</button>
+            <button id="open-data-folder" class="button ghost small" type="button">打开数据目录</button>
+            <button id="open-desktop-config" class="button ghost small" type="button">隧道配置</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="card log-card">
+        <div class="card-head">
+          <span class="card-kicker">SERVER LOG</span>
+          <button id="refresh-logs" class="text-button" type="button">刷新日志</button>
+        </div>
+        <pre id="log-output" class="log-output">正在读取日志…</pre>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      关闭窗口会最小化到系统托盘；需要完全退出时，请使用托盘菜单中的“退出”。
+    </footer>
+  </div>
+
+  <dialog id="workspace-dialog" class="workspace-dialog">
+    <form method="dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="card-kicker">WORKSPACES</div>
+          <h2>编辑工作区</h2>
+        </div>
+        <button id="close-workspace-dialog" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="muted">每行填写一个项目绝对路径。路径应与桌面端 Codex 打开的项目一致。</p>
+      <textarea id="workspace-input" rows="7" spellcheck="false" placeholder="D:\Codex\my-project"></textarea>
+      <div class="button-row dialog-actions">
+        <button id="pick-workspaces" class="button ghost" type="button">选择文件夹</button>
+        <span class="spacer"></span>
+        <button id="cancel-workspaces" class="button ghost" type="button">取消</button>
+        <button id="save-workspaces" class="button primary" type="button">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "$schemaVersion": 1,
+  "publicOrigin": "https://codex.example.com",
+  "tunnel": {
+    "enabled": false,
+    "vpsHost": "",
+    "vpsUser": "",
+    "sshPort": 22,
+    "identityFile": "data/ssh/codex-mobile",
+    "knownHostsFile": "data/ssh/known_hosts",
+    "remotePort": 3101,
+    "localPort": 3001
+  }
+}

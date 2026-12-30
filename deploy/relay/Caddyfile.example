@@ -1,0 +1,10 @@
+# Replace codex.example.com with your dedicated subdomain.
+# Keep unrelated services on their own ports/sites; this block only proxies the Codex bridge.
+codex.example.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:3101 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto https
+    }
+}
